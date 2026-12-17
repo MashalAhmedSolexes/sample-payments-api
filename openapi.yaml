@@ -1,0 +1,340 @@
+openapi: 3.1.0
+info:
+  title: Larkfield Pay API
+  version: 1.4.0
+  description: Take card payments, refund them and keep track of your customers.
+servers:
+  - url: https://api.larkfield.example
+security:
+  - bearerAuth: []
+tags:
+  - name: Payments
+  - name: Refunds
+  - name: Customers
+
+paths:
+  /v1/payments:
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      summary: Take a payment
+      description: Takes a payment from a customer's card.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+            example:
+              amount: 50
+              currency: USD
+              customer_id: cus_1001
+              description: Gym membership
+      responses:
+        "201":
+          description: The payment was taken.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+              example:
+                id: pay_5001
+                amount: 50
+                currency: USD
+                status: succeeded
+                customer_id: cus_1001
+                description: Gym membership
+                created_at: "2026-11-03T09:30:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/payments/{payment_id}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Look up a payment
+      description: Looks up one payment.
+      parameters:
+        - name: payment_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: pay_5001
+      responses:
+        "200":
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/refunds:
+    post:
+      tags: [Refunds]
+      operationId: createRefund
+      summary: Refund a payment
+      description: Returns money to the customer's card.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundRequest"
+            example:
+              payment_id: pay_5001
+              reason: Customer cancelled
+      responses:
+        "201":
+          description: The refund was made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+              example:
+                id: ref_7001
+                payment_id: pay_5001
+                amount: 50
+                currency: USD
+                reason: Customer cancelled
+                status: succeeded
+                created_at: "2026-11-04T14:05:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/refunds/{refund_id}:
+    get:
+      tags: [Refunds]
+      operationId: getRefund
+      summary: Look up a refund
+      description: Looks up one refund.
+      parameters:
+        - name: refund_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: ref_7001
+      responses:
+        "200":
+          description: The refund.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/customers:
+    post:
+      tags: [Customers]
+      operationId: createCustomer
+      summary: Save a customer
+      description: Saves a customer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerRequest"
+            example:
+              name: Amina Yusuf
+              email: amina@example.com
+      responses:
+        "201":
+          description: The customer was saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    get:
+      tags: [Customers]
+      operationId: listCustomers
+      summary: List customers
+      description: Lists your customers, newest first. Large lists are split into pages.
+      responses:
+        "200":
+          description: One page of customers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerList"
+              example:
+                data:
+                  - id: cus_1025
+                    name: Daniel Okafor
+                    email: daniel@example.com
+                    created_at: "2026-10-25T09:00:00Z"
+                has_more: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  responses:
+    InvalidRequest:
+      description: The request isn't valid.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: The API key is missing or wrong.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: The item doesn't exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    RateLimited:
+      description: Too many requests. Slow down and try again.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    PaymentRequest:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: integer
+          description: The amount to charge
+        currency:
+          type: string
+          enum: [USD, EUR, GBP]
+        customer_id:
+          type: string
+          description: The customer who is paying
+        description:
+          type: string
+          description: A note about the payment
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: integer
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [succeeded, partially_refunded, refunded]
+        customer_id:
+          type: [string, "null"]
+        description:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+    RefundRequest:
+      type: object
+      required: [payment_id]
+      properties:
+        payment_id:
+          type: string
+          description: The payment to refund
+        reason:
+          type: string
+          description: Why the payment is being refunded
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+        payment_id:
+          type: string
+        amount:
+          type: integer
+        currency:
+          type: string
+        reason:
+          type: [string, "null"]
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    CustomerRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          description: The customer's full name
+        email:
+          type: string
+          format: email
+          description: The customer's email address
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    CustomerList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Customer"
+        has_more:
+          type: boolean
+          description: True if there are more customers after this page
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
