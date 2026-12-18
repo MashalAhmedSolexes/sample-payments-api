@@ -35,6 +35,7 @@ curl -X POST https://api.larkfield.example/v1/payments \
 {
   "id": "pay_5001",
   "amount": 50,
+  "display_amount": "$0.50",
   "currency": "USD",
   "status": "succeeded",
   "customer_id": "cus_1001",
@@ -53,6 +54,28 @@ curl -X POST https://api.larkfield.example/v1/payments \
 ## GET /v1/payments/{payment_id}
 
 Looks up one payment. The response has the same fields as above.
+
+**Example request**
+
+```bash
+curl https://api.larkfield.example/v1/payments/pay_5001 \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+**Response `200 OK`**
+
+```json
+{
+  "id": "pay_5001",
+  "amount": 50,
+  "display_amount": "$0.50",
+  "currency": "USD",
+  "status": "paid",
+  "customer_id": "cus_1001",
+  "description": "Gym membership",
+  "created_at": "2026-11-03T09:30:00Z"
+}
+```
 
 **Payment status**
 
