@@ -55,3 +55,4 @@ def create_payment(body: PaymentRequest):
 def get_payment(payment_id: str):
     """Look up a payment."""
     return find_payment(payment_id)
+
