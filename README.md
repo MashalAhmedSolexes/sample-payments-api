@@ -28,7 +28,7 @@ curl -X POST https://api.larkfield.example/v1/charges \
 | [Authentication](docs/authentication.md) | API keys and how to send them |
 | [Payments](docs/payments.md) | Take a payment and look it up later |
 | [Refunds](docs/refunds.md) | Give a customer their money back |
-| [Customers](docs/customers.md) | Save and list customers |
+| [Customers](docs/customers.md) | Save customers |
 | [Errors](docs/errors.md) | Error format, codes and limits |
 
 The full API description is in [openapi.yaml](openapi.yaml), and [postman/collection.json](postman/collection.json) has ready-made requests.
@@ -39,7 +39,7 @@ You need Python 3.10 or newer.
 
 ```bash
 pip install -r requirements.txt
-uvicorn src.main:app --reload
+uvicorn src.app:app --reload
 ```
 
 The API starts at `http://localhost:8000`. Set the `LARKFIELD_API_KEY` environment variable to choose your own key. Data is kept in memory and resets when the server restarts.
