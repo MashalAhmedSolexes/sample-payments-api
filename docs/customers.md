@@ -1,5 +1,6 @@
 # Customers
 
+
 Save your customers so you can see who made each payment. Every request needs an API key. See [Authentication](authentication.md).
 
 ## POST /v1/customers
