@@ -16,10 +16,22 @@ All requests and responses use JSON.
 
 ## Endpoints
 
-| Method | Path | Description |
-|---|---|---|
-| POST | `/v1/payments` | Take a payment |
-| GET | `/v1/payments/{payment_id}` | Look up a payment |
-| POST | `/v1/refunds` | Refund a payment |
-| GET | `/v1/refunds/{refund_id}` | Look up a refund |
-| POST | `/v1/customers` | Save a customer |
+### POST /v1/payments
+
+Take a payment. See [Payments](payments.md).
+
+### GET /v1/payments/{payment_id}
+
+Look up a payment. See [Payments](payments.md).
+
+### POST /v1/refunds
+
+Refund a payment. See [Refunds](refunds.md).
+
+### GET /v1/refunds/{refund_id}
+
+Look up a refund. See [Refunds](refunds.md).
+
+### POST /v1/customers
+
+Save a customer. See [Customers](customers.md).
