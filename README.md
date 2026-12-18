@@ -1,5 +1,4 @@
 # Larkfield Pay API
-
 Larkfield Pay lets small businesses take card payments, refund them and keep track of their customers with a simple REST API.
 
 - **Base URL:** `https://api.larkfield.example`
