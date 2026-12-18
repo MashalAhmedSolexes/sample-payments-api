@@ -182,24 +182,6 @@
             }
           },
           "response": []
-        },
-        {
-          "name": "List customers",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/v1/customers",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "v1",
-                "customers"
-              ]
-            }
-          },
-          "response": []
         }
       ]
     }
