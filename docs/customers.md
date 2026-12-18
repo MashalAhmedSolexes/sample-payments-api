@@ -4,7 +4,7 @@ Save your customers so you can see who made each payment. Every request needs an
 
 ## POST /v1/customers
 
-Saves a customer.
+Saves a customer. Send the customer's `full_name` and `email`.
 
 **Request body**
 
