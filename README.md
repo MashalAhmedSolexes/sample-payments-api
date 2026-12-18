@@ -10,6 +10,10 @@ Larkfield Pay lets small businesses take card payments, refund them and keep tra
 
 Send your API key in the `X-API-Key` header with every request. Then take your first payment:
 
+### POST /v1/payments
+
+Takes a payment.
+
 ```bash
 curl -X POST https://api.larkfield.example/v1/payments \
   -H "X-API-Key: YOUR_API_KEY" \
