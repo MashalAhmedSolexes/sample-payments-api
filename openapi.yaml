@@ -191,29 +191,6 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "429":
           $ref: "#/components/responses/RateLimited"
-    get:
-      tags: [Customers]
-      operationId: listCustomers
-      summary: List customers
-      description: Lists your customers, newest first. Large lists are split into pages.
-      responses:
-        "200":
-          description: One page of customers.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CustomerList"
-              example:
-                data:
-                  - id: cus_1025
-                    name: Daniel Okafor
-                    email: daniel@example.com
-                    created_at: "2026-10-25T09:00:00Z"
-                has_more: true
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "429":
-          $ref: "#/components/responses/RateLimited"
 
 components:
   securitySchemes:
@@ -334,16 +311,6 @@ components:
         created_at:
           type: string
           format: date-time
-    CustomerList:
-      type: object
-      properties:
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/Customer"
-        has_more:
-          type: boolean
-          description: True if there are more customers after this page
     Error:
       type: object
       properties:
