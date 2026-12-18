@@ -2,14 +2,29 @@ openapi: 3.1.0
 info:
   title: Larkfield Pay API
   version: 1.4.0
-  description: Take card payments, refund them and keep track of your customers.
+  description: |
+    Take card payments, refund them, save customers and respond to disputes.
+
+    Amounts are whole numbers in the smallest currency unit (cents): `5000` is $50.00.
+    Responses add a readable `display_amount`, such as `"$50.00"`.
+
+    The API allows 100 requests a minute. Over the limit it returns `429` with a
+    `Retry-After` header that says how many seconds to wait.
 servers:
   - url: https://api.larkfield.example
 security:
   - bearerAuth: []
+tags:
+  - name: Payments
+  - name: Refunds
+  - name: Customers
+  - name: Disputes
+
 paths:
   /v1/payments:
     post:
+      tags: [Payments]
+      operationId: createPayment
       summary: Take a payment
       description: Takes a payment from a customer's card.
       requestBody:
@@ -19,7 +34,7 @@ paths:
             schema:
               $ref: "#/components/schemas/PaymentRequest"
             example:
-              amount: 50
+              amount: 5000
               currency: USD
               customer_id: cus_1001
               description: Gym membership
@@ -32,8 +47,8 @@ paths:
                 $ref: "#/components/schemas/Payment"
               example:
                 id: pay_5001
-                amount: 50
-                display_amount: "$0.50"
+                amount: 5000
+                display_amount: "$50.00"
                 currency: USD
                 status: succeeded
                 customer_id: cus_1001
@@ -44,12 +59,18 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
-          $ref: "#/components/responses/NotFound"
+          description: "`customer_not_found`: no customer exists with this `customer_id`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
 
   /v1/payments/{payment_id}:
     get:
+      tags: [Payments]
+      operationId: getPayment
       summary: Look up a payment
       description: Looks up one payment.
       parameters:
@@ -65,35 +86,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Payment"
-              example:
-                id: pay_5001
-                amount: 50
-                display_amount: "$0.50"
-                currency: USD
-                status: paid
-                customer_id: cus_1001
-                description: Gym membership
-                created_at: "2026-11-03T09:30:00Z"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
-          $ref: "#/components/responses/NotFound"
+          description: "`payment_not_found`: no payment exists with this ID."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
 
   /v1/refunds:
     post:
+      tags: [Refunds]
+      operationId: createRefund
       summary: Refund a payment
-      description: Returns money to the customer's card. Returns `200 OK` with the refund.
+      description: |
+        Returns money to the customer's card. Send `amount` to refund part of the
+        payment; leave it out to refund everything that is left. The payment's status
+        then becomes `partially_refunded` or `refunded`.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/RefundRequest"
-            example:
-              payment_id: pay_5001
-              reason: Customer cancelled
+            examples:
+              full:
+                summary: Refund everything that is left
+                value: {payment_id: pay_5001, reason: Customer cancelled}
+              partial:
+                summary: Refund $20.00
+                value: {payment_id: pay_5001, amount: 2000, reason: Partial cancellation}
       responses:
         "201":
           description: The refund was made.
@@ -104,35 +129,44 @@ paths:
               example:
                 id: ref_7001
                 payment_id: pay_5001
-                amount: 50
+                amount: 5000
+                display_amount: "$50.00"
                 currency: USD
                 reason: Customer cancelled
                 status: succeeded
                 created_at: "2026-11-04T14:05:00Z"
         "400":
-          $ref: "#/components/responses/InvalidRequest"
+          description: |
+            `invalid_request`: a field is missing or not valid.
+            `refund_not_allowed`: the refund is more than the amount left on the payment,
+            or nothing is left to refund.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
-          $ref: "#/components/responses/NotFound"
+          description: "`payment_not_found`: no payment exists with this ID."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
 
   /v1/refunds/{refund_id}:
     get:
+      tags: [Refunds]
+      operationId: getRefund
       summary: Look up a refund
-      description: Looks up one refund. Send your API key in the `X-API-Key` header.
+      description: Looks up one refund.
       parameters:
         - name: refund_id
           in: path
           required: true
           schema: {type: string}
           example: ref_7001
-        - name: X-API-Key
-          in: header
-          required: true
-          schema: {type: string}
-          description: Your API key
       responses:
         "200":
           description: The refund.
@@ -143,14 +177,20 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
-          $ref: "#/components/responses/NotFound"
+          description: "`refund_not_found`: no refund exists with this ID."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
 
   /v1/customers:
     post:
+      tags: [Customers]
+      operationId: createCustomer
       summary: Save a customer
-      description: Saves a customer. Send the customer's `full_name` and `email`.
+      description: Saves a customer, so you can see who made each payment.
       requestBody:
         required: true
         content:
@@ -167,10 +207,112 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Customer"
+              example:
+                id: cus_1026
+                name: Amina Yusuf
+                email: amina@example.com
+                created_at: "2026-11-03T09:00:00Z"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/disputes:
+    get:
+      tags: [Disputes]
+      operationId: listDisputes
+      summary: List disputes
+      description: |
+        Lists disputes: payments a customer asked their bank to reverse. Use `status`
+        to show only one kind, such as the disputes that need a response.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [needs_response, under_review, won, lost]
+          example: needs_response
+      responses:
+        "200":
+          description: The disputes, in one list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisputeList"
+              example:
+                data:
+                  - id: dis_9001
+                    payment_id: pay_4200
+                    amount: 12000
+                    currency: USD
+                    reason: product_not_received
+                    status: needs_response
+                    respond_by: "2027-01-15T23:59:59Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /v1/disputes/{dispute_id}/respond:
+    post:
+      tags: [Disputes]
+      operationId: respondToDispute
+      summary: Respond to a dispute
+      description: |
+        Accept a dispute, which gives the money back and sets the status to `lost`, or
+        challenge it with an explanation, which sets the status to `under_review`. Only a
+        dispute with the status `needs_response` can be answered, and only once.
+      parameters:
+        - name: dispute_id
+          in: path
+          required: true
+          schema: {type: string}
+          example: dis_9001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisputeResponse"
+            examples:
+              challenge:
+                summary: Challenge the dispute
+                value: {action: challenge, explanation: The parcel was delivered and signed for on 2 December.}
+              accept:
+                summary: Accept the dispute
+                value: {action: accept}
+      responses:
+        "200":
+          description: The dispute, with its new status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dispute"
+        "400":
+          description: "`invalid_request`: a field is missing or not valid, or `explanation` is missing for a challenge."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: "`dispute_not_found`: no dispute exists with this ID."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: "`dispute_closed`: this dispute no longer needs a response."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
 
@@ -179,28 +321,30 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
+      description: "The API key, sent as `Authorization: Bearer <key>`. No other header is accepted."
 
   responses:
     InvalidRequest:
-      description: The request isn't valid.
+      description: "`invalid_request`: a field is missing or not valid. The message names the field."
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
     Unauthorized:
-      description: The API key is missing or wrong.
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
-    NotFound:
-      description: The item doesn't exist.
+      description: "`unauthorized`: the API key is missing or wrong."
+      headers:
+        WWW-Authenticate:
+          schema: {type: string, example: Bearer}
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
     RateLimited:
-      description: Too many requests. Slow down and try again.
+      description: "`rate_limited`: more than 100 requests in the last minute."
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again.
+          schema: {type: integer}
       content:
         application/json:
           schema:
@@ -211,16 +355,20 @@ components:
       type: object
       required: [amount, currency]
       properties:
-        amount: {type: integer, description: The amount to charge}
+        amount:
+          type: integer
+          minimum: 1
+          description: The amount to charge, in the smallest currency unit (cents). 5000 is $50.00.
         currency: {type: string, enum: [USD, EUR, GBP]}
         customer_id: {type: string, description: The customer who is paying}
         description: {type: string, description: A note about the payment}
     Payment:
       type: object
       properties:
-        id: {type: string}
-        amount: {type: integer}
-        currency: {type: string}
+        id: {type: string, example: pay_5001}
+        amount: {type: integer, description: In the smallest currency unit (cents)}
+        display_amount: {type: string, example: "$50.00"}
+        currency: {type: string, enum: [USD, EUR, GBP]}
         status: {type: string, enum: [succeeded, partially_refunded, refunded]}
         customer_id: {type: [string, "null"]}
         description: {type: [string, "null"]}
@@ -230,35 +378,68 @@ components:
       required: [payment_id]
       properties:
         payment_id: {type: string, description: The payment to refund}
+        amount:
+          type: integer
+          minimum: 1
+          description: The amount to refund, in cents. Leave it out to refund everything that is left.
         reason: {type: string, description: Why the payment is being refunded}
     Refund:
       type: object
       properties:
-        id: {type: string}
+        id: {type: string, example: ref_7001}
         payment_id: {type: string}
-        amount: {type: integer}
-        currency: {type: string}
+        amount: {type: integer, description: In the smallest currency unit (cents)}
+        display_amount: {type: string, example: "$50.00"}
+        currency: {type: string, enum: [USD, EUR, GBP]}
         reason: {type: [string, "null"]}
-        status: {type: string}
+        status: {type: string, enum: [succeeded]}
         created_at: {type: string, format: date-time}
     CustomerRequest:
       type: object
       required: [name, email]
       properties:
-        name: {type: string, description: The customer's full name}
-        email: {type: string, format: email, description: The customer's email address}
+        name: {type: string, minLength: 1, maxLength: 100, description: The customer's full name}
+        email: {type: string, format: email, maxLength: 200, description: The customer's email address}
     Customer:
       type: object
       properties:
-        id: {type: string}
+        id: {type: string, example: cus_1026}
         name: {type: string}
         email: {type: string}
         created_at: {type: string, format: date-time}
+    DisputeResponse:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [accept, challenge]
+        explanation:
+          type: string
+          maxLength: 2000
+          description: Why the payment was right. Required when `action` is `challenge`.
+    Dispute:
+      type: object
+      properties:
+        id: {type: string, example: dis_9001}
+        payment_id: {type: string}
+        amount: {type: integer, description: In the smallest currency unit (cents)}
+        currency: {type: string, enum: [USD, EUR, GBP]}
+        reason: {type: string, example: product_not_received}
+        status: {type: string, enum: [needs_response, under_review, won, lost]}
+        respond_by: {type: string, format: date-time}
+    DisputeList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dispute"
     Error:
       type: object
       properties:
         error:
           type: object
           properties:
-            code: {type: string}
+            code: {type: string, example: invalid_request}
             message: {type: string}
