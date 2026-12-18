@@ -1,6 +1,5 @@
 # Refunds
 
-
 A refund returns money to the customer's card. Every request needs an API key. See [Authentication](authentication.md).
 
 ## POST /v1/refunds
