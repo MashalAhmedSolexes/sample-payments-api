@@ -1,5 +1,6 @@
 # Payments
 
+
 A payment takes money from a customer's card. Every request needs an API key. See [Authentication](authentication.md).
 
 ## POST /v1/payments
