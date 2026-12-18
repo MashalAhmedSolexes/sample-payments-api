@@ -7,16 +7,9 @@ servers:
   - url: https://api.larkfield.example
 security:
   - bearerAuth: []
-tags:
-  - name: Payments
-  - name: Refunds
-  - name: Customers
-
 paths:
   /v1/payments:
     post:
-      tags: [Payments]
-      operationId: createPayment
       summary: Take a payment
       description: Takes a payment from a customer's card.
       requestBody:
@@ -57,16 +50,13 @@ paths:
 
   /v1/payments/{payment_id}:
     get:
-      tags: [Payments]
-      operationId: getPayment
       summary: Look up a payment
       description: Looks up one payment.
       parameters:
         - name: payment_id
           in: path
           required: true
-          schema:
-            type: string
+          schema: {type: string}
           example: pay_5001
       responses:
         "200":
@@ -93,8 +83,6 @@ paths:
 
   /v1/refunds:
     post:
-      tags: [Refunds]
-      operationId: createRefund
       summary: Refund a payment
       description: Returns money to the customer's card. Returns `200 OK` with the refund.
       requestBody:
@@ -132,22 +120,18 @@ paths:
 
   /v1/refunds/{refund_id}:
     get:
-      tags: [Refunds]
-      operationId: getRefund
       summary: Look up a refund
       description: Looks up one refund. Send your API key in the `X-API-Key` header.
       parameters:
         - name: refund_id
           in: path
           required: true
-          schema:
-            type: string
+          schema: {type: string}
           example: ref_7001
         - name: X-API-Key
           in: header
           required: true
-          schema:
-            type: string
+          schema: {type: string}
           description: Your API key
       responses:
         "200":
@@ -165,8 +149,6 @@ paths:
 
   /v1/customers:
     post:
-      tags: [Customers]
-      operationId: createCustomer
       summary: Save a customer
       description: Saves a customer. Send the customer's `full_name` and `email`.
       requestBody:
@@ -229,95 +211,54 @@ components:
       type: object
       required: [amount, currency]
       properties:
-        amount:
-          type: integer
-          description: The amount to charge
-        currency:
-          type: string
-          enum: [USD, EUR, GBP]
-        customer_id:
-          type: string
-          description: The customer who is paying
-        description:
-          type: string
-          description: A note about the payment
+        amount: {type: integer, description: The amount to charge}
+        currency: {type: string, enum: [USD, EUR, GBP]}
+        customer_id: {type: string, description: The customer who is paying}
+        description: {type: string, description: A note about the payment}
     Payment:
       type: object
       properties:
-        id:
-          type: string
-        amount:
-          type: integer
-        currency:
-          type: string
-        status:
-          type: string
-          enum: [succeeded, partially_refunded, refunded]
-        customer_id:
-          type: [string, "null"]
-        description:
-          type: [string, "null"]
-        created_at:
-          type: string
-          format: date-time
+        id: {type: string}
+        amount: {type: integer}
+        currency: {type: string}
+        status: {type: string, enum: [succeeded, partially_refunded, refunded]}
+        customer_id: {type: [string, "null"]}
+        description: {type: [string, "null"]}
+        created_at: {type: string, format: date-time}
     RefundRequest:
       type: object
       required: [payment_id]
       properties:
-        payment_id:
-          type: string
-          description: The payment to refund
-        reason:
-          type: string
-          description: Why the payment is being refunded
+        payment_id: {type: string, description: The payment to refund}
+        reason: {type: string, description: Why the payment is being refunded}
     Refund:
       type: object
       properties:
-        id:
-          type: string
-        payment_id:
-          type: string
-        amount:
-          type: integer
-        currency:
-          type: string
-        reason:
-          type: [string, "null"]
-        status:
-          type: string
-        created_at:
-          type: string
-          format: date-time
+        id: {type: string}
+        payment_id: {type: string}
+        amount: {type: integer}
+        currency: {type: string}
+        reason: {type: [string, "null"]}
+        status: {type: string}
+        created_at: {type: string, format: date-time}
     CustomerRequest:
       type: object
       required: [name, email]
       properties:
-        name:
-          type: string
-          description: The customer's full name
-        email:
-          type: string
-          format: email
-          description: The customer's email address
+        name: {type: string, description: The customer's full name}
+        email: {type: string, format: email, description: The customer's email address}
     Customer:
       type: object
       properties:
-        id:
-          type: string
-        name:
-          type: string
-        email:
-          type: string
-        created_at:
-          type: string
-          format: date-time
+        id: {type: string}
+        name: {type: string}
+        email: {type: string}
+        created_at: {type: string, format: date-time}
     Error:
       type: object
       properties:
         error:
           type: object
           properties:
-            code:
-              type: string
-            message:
-              type: string
+            code: {type: string}
+            message: {type: string}
