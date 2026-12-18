@@ -1,12 +1,9 @@
-"""Save and list customers."""
+"""Save customers."""
 
-from typing import Optional
-
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from .. import store
-from ..errors import ApiError
 
 router = APIRouter()
 
@@ -27,20 +24,3 @@ def create_customer(body: CustomerRequest):
     }
     store.customers[customer["id"]] = customer
     return customer
-
-
-@router.get("/v1/customers")
-def list_customers(
-    limit: int = Query(default=10, ge=1, le=100),
-    starting_after: Optional[str] = None,
-):
-    """List customers, newest first."""
-    newest_first = list(reversed(store.customers.values()))
-    start = 0
-    if starting_after is not None:
-        ids = [customer["id"] for customer in newest_first]
-        if starting_after not in ids:
-            raise ApiError(404, "customer_not_found", "No customer exists with this ID.")
-        start = ids.index(starting_after) + 1
-    page = newest_first[start : start + limit]
-    return {"data": page, "has_more": start + limit < len(newest_first)}
