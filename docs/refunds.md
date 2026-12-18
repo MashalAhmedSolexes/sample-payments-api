@@ -4,7 +4,7 @@ A refund returns money to the customer's card. Every request needs an API key. S
 
 ## POST /v1/refunds
 
-Refunds a payment.
+Refunds a payment. Returns `200 OK` with the refund.
 
 **Request body**
 
@@ -49,6 +49,13 @@ The payment's status then changes to `refunded` or `partially_refunded`.
 ## GET /v1/refunds/{refund_id}
 
 Looks up one refund. The response has the same fields as above.
+
+**Example request**
+
+```bash
+curl https://api.larkfield.example/v1/refunds/ref_7001 \
+  -H "X-API-Key: YOUR_API_KEY"
+```
 
 **Errors**
 
