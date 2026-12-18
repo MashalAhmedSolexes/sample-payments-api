@@ -13,7 +13,7 @@ Authorization: Bearer YOUR_API_KEY
 Example:
 
 ```bash
-curl https://api.larkfield.example/v1/customers \
+curl https://api.larkfield.example/v1/payments/pay_5001 \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
