@@ -13,8 +13,10 @@ Authorization: Bearer YOUR_API_KEY
 Example:
 
 ```bash
-curl https://api.larkfield.example/v1/payments/pay_5001 \
-  -H "Authorization: Bearer YOUR_API_KEY"
+curl -X POST https://api.larkfield.example/v1/customers \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Amina Yusuf", "email": "amina@example.com"}'
 ```
 
 ## Keeping your key safe
