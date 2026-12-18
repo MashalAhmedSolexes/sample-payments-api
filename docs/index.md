@@ -11,7 +11,7 @@ All requests and responses use JSON.
 - [Authentication](authentication.md): API keys and how to send them
 - [Payments](payments.md): take a payment and look it up later
 - [Refunds](refunds.md): give a customer their money back
-- [Customers](customers.md): save and list customers
+- [Customers](customers.md): save customers
 - [Errors](errors.md): error format, codes and limits
 
 ## Endpoints
@@ -23,4 +23,3 @@ All requests and responses use JSON.
 | POST | `/v1/refunds` | Refund a payment |
 | GET | `/v1/refunds/{refund_id}` | Look up a refund |
 | POST | `/v1/customers` | Save a customer |
-| GET | `/v1/customers` | List customers |
